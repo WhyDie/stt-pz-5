@@ -1,3 +1,18 @@
+const press = (key) => {
+  const name = new RegExp(`^${Cypress._.escapeRegExp(key)}$`);
+  cy.contains('button', name).click();
+};
+
+const calculate = (expression) => {
+  press('AC');
+  expression.split('').forEach(press);
+  press('=');
+};
+
+const checkDashboard = (value) => {
+  cy.get('[data-test="dashboard"]').should('have.value', value);
+};
+
 describe('e2e test for calculator app', () => {
   let bnt1, btn2, btn3, btn4, btn5, btn6, btn7, btn8, btn9, btn0;
   let btnPlus, btnMinus, btnEqual, dashboard;
@@ -51,38 +66,60 @@ describe('e2e test for calculator app', () => {
 
   })
   it('should check result of expression 1+2+3+4-5-6-7-8-9', () => {
-    throw new Error("Write your code here")
+    calculate('1+2+3+4-5-6-7-8-9');
+    checkDashboard('-25');
   })
   it('should check result expression 10/10', () => {
-    throw new Error("Write your code here")
+    calculate('10/10');
+    checkDashboard('1');
   })
 
   it('should check result expression 0.5*10', () => {
-    throw new Error("Write your code here")
+    calculate('0.5*10');
+    checkDashboard('5');
   })
 
   it('should check result expression -0.1*99', () => {
-    throw new Error("Write your code here")
+    press('AC');
+    press('+/-');
+    '0.1*99='.split('').forEach(press);
+    checkDashboard('-9.9');
   })
 
   it('should calculate 10 percent of 1,000', () => {
-    throw new Error("Write your code here")
+    calculate('1000*10%');
+    checkDashboard('100');
   })
 
   it('should check clear button', () => {
-    throw new Error("Write your code here")
+    press('5');
+    press('AC');
+    checkDashboard('');
   })
 
   it('should check save button', () => {
-    throw new Error("Write your code here")
+    press('AC');
+    press('9');
+    press('Save');
+    cy.window().its('localStorage.result').should('equal', '9');
   })
 
   it('should check paste button', () => {
-    throw new Error("Write your code here")
+    press('AC');
+    press('6');
+    press('Save');
+    press('AC');
+    press('Paste');
+    checkDashboard('6');
   })
 
   it('should check change theme, toggle theme button', () => {
-    throw new Error("Write your code here")
+    cy.visit('http://localhost:3000/');
+    cy.get('body').should('have.class', 'theme-one');
+    press('theme');
+    cy.get('body').should('have.class', 'theme-second');
+    press('theme');
+    cy.get('body').should('have.class', 'theme-one');
   })
 
 })
